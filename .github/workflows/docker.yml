@@ -9,12 +9,16 @@ on:
       - environments/requirements-lock.txt
       - pyproject.toml
       - .dockerignore
+      - .github/workflows/docker.yml
+      - tests/**
   pull_request:
     paths:
       - environments/Dockerfile
       - environments/requirements-lock.txt
       - pyproject.toml
       - .dockerignore
+      - .github/workflows/docker.yml
+      - tests/**
 
 jobs:
   build-and-test:

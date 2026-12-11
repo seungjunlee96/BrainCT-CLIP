@@ -77,5 +77,8 @@ def test_dockerfile_copied_files_are_in_allowlist():
 def test_readme_assets_exist_and_no_todo_placeholders_remain():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     assert "TODO(" not in readme, "README still contains a TODO placeholder"
+    if not (ROOT / "assets").exists() and not (ROOT / ".git").exists():
+        # Docker images intentionally exclude README PNGs (.dockerignore).
+        return
     for src in re.findall(r'src="(assets/[^"]+)"', readme):
         assert (ROOT / src).is_file(), f"README image missing: {src}"
