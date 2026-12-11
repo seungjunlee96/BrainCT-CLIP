@@ -21,6 +21,7 @@ __all__ = [
 ]
 
 HU_MIN, HU_MAX = -1000, 3072
+EXPECTED_SLICE_SIZE = (224, 224)
 
 
 def load_volume(path: str | Path) -> torch.Tensor:
@@ -62,6 +63,8 @@ def prepare_volume(volume: torch.Tensor, n_slices: int = 32) -> torch.Tensor:
         raise ValueError(
             f"prepare_volume expects a 3D tensor (slices, H, W), got shape {tuple(volume.shape)}"
         )
+    if n_slices <= 0:
+        raise ValueError(f"n_slices must be positive, got {n_slices}")
     x = torch.clamp(volume.float(), HU_MIN, HU_MAX).flip(0)[:n_slices]
     pad = x.new_zeros(n_slices - x.shape[0], *x.shape[1:])
     return torch.cat([x, pad]).unsqueeze(0)
@@ -92,7 +95,18 @@ def zero_shot(
     dict[str, float]
         Probabilities for ``{"Normal", "Benign", "Critical"}`` summing to 1.0.
         ``"Critical"`` is the remarkable-finding score used in the paper.
+
+    Notes
+    -----
+    Calls ``model(x, text)`` without ``attn_mask`` (attending over zero-padded
+    slices when fewer than 32 slices exist), matching the published zero-shot
+    evaluation.
     """
+    if volume.ndim != 3 or tuple(volume.shape[1:]) != EXPECTED_SLICE_SIZE:
+        raise ValueError(
+            f"zero_shot expects a preprocessed (slices, 224, 224) HU volume, got shape "
+            f"{tuple(volume.shape)}. Run `python -m brainct_clip.preprocess` first."
+        )
     device = next(model.parameters()).device
     x = prepare_volume(volume, model.n_slices).to(device)
     text = model.tokenizer(prompts.build_all(age, sex)).to(device)

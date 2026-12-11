@@ -7,7 +7,7 @@ deposited.
 | | |
 |---|---|
 | Model | BrainCT-CLIP, stage 2 (`model-epoch=000276`) |
-| Version | 1.0.0 |
+| Version | 1.0.1 |
 | Paper | Collaborative generalist–specialist AI for safe worklist deprioritization of non-contrast brain computed tomography. *npj Digital Medicine*, 2026. [10.1038/s41746-026-03447-y](https://doi.org/10.1038/s41746-026-03447-y) |
 | Code | https://github.com/seungjunlee96/BrainCT-CLIP |
 | Weights | https://huggingface.co/seungjunlee96/BrainCT-CLIP |

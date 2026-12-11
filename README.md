@@ -8,7 +8,7 @@
 [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97%20Weights-seungjunlee96%2FBrainCT--CLIP-ffcc4d)](https://huggingface.co/seungjunlee96/BrainCT-CLIP)
 [![Lab](https://img.shields.io/badge/Lab-MI2RL%20%C2%B7%20Asan%20Medical%20Center-0b5394)](https://www.mi2rl.co/)
 [![License](https://img.shields.io/badge/License-Apache%202.0-2e8540)](LICENSE)
-[![Python](https://img.shields.io/badge/Python-3.10-3776ab?logo=python&logoColor=white)](pyproject.toml)
+[![Python](https://img.shields.io/badge/Python-3.10%E2%80%933.12-3776ab?logo=python&logoColor=white)](pyproject.toml)
 [![CI](https://github.com/seungjunlee96/BrainCT-CLIP/actions/workflows/ci.yml/badge.svg)](https://github.com/seungjunlee96/BrainCT-CLIP/actions/workflows/ci.yml)
 
 [Overview](#overview) · [Key Results](#key-results) · [Quick Start](#quick-start) · [Installation](#installation) · [Model Weights](#model-weights) · [Roadmap](#release-roadmap) · [Citation](#citation)
@@ -145,7 +145,7 @@ print(brainct_clip.learned_windows(model))
 
 ## Installation
 
-Python **3.10** and PyTorch **2.6.0 (CUDA 11.8)** are the tested environment:
+Python **3.10–3.12** is supported (the pinned lock file and Docker image target Python **3.10** + PyTorch **2.6.0 CUDA 11.8**):
 
 ```bash
 git clone https://github.com/seungjunlee96/BrainCT-CLIP.git
@@ -175,6 +175,8 @@ docker run --gpus all -it --rm brainct-clip
 import torch
 
 model = torch.hub.load("seungjunlee96/BrainCT-CLIP", "brainct_clip")
+# Or load local weights:
+# model = torch.hub.load("seungjunlee96/BrainCT-CLIP", "brainct_clip", weights="/path/to/model.safetensors")
 ```
 
 ---
@@ -187,9 +189,8 @@ Weights are hosted on the Hugging Face Hub at [**`seungjunlee96/BrainCT-CLIP`**]
 |---|---|---:|---|
 | `model.safetensors` | SafeTensors (stage 2, epoch 276) | 859 MB | `3cf55dd2df6231b16b07a77f6a88b2c47cf352bac03ffe357cb603f53ea6400a` |
 | `config.json` | Model architecture config | 243 B | `d5af8a58c2d46ec72b94ac75026837ce3bc497620dd6cafadaee3a55ef36d3a2` |
-| `brainct_clip_stage2.ckpt` *(legacy)* | PyTorch checkpoint (identical weights) | 859 MB | `93226544f6d43a491745ed30b9af28da93f6b651472b376087e4eba31c660f06` |
 
-`BrainCTCLIP.from_pretrained(...)` accepts a Hugging Face repo ID, a local SafeTensors directory, a `.safetensors` file, or a legacy `.ckpt` file; SafeTensors and `.ckpt` weights produce bit-identical outputs.
+`BrainCTCLIP.from_pretrained(...)` accepts a Hugging Face repo ID, a local SafeTensors directory, a `.safetensors` file, or a legacy `.ckpt` checkpoint (`brainct_clip_stage2.ckpt`, SHA-256 `93226544f6d43a491745ed30b9af28da93f6b651472b376087e4eba31c660f06`), and initializes the BiomedCLIP architecture without re-downloading upstream BiomedCLIP weights.
 
 ---
 

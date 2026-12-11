@@ -74,6 +74,14 @@ def test_prepare_volume_clamps_flips_and_pads():
 def test_prepare_volume_rejects_non_3d_tensor():
     with pytest.raises(ValueError, match="3D tensor"):
         brainct_clip.prepare_volume(torch.zeros(1, 4, 8, 8))
+    with pytest.raises(ValueError, match="positive"):
+        brainct_clip.prepare_volume(torch.zeros(4, 8, 8), n_slices=0)
+
+
+def test_zero_shot_rejects_unresized_volume():
+    dummy_model = torch.nn.Linear(1, 1)
+    with pytest.raises(ValueError, match="224, 224"):
+        brainct_clip.zero_shot(dummy_model, torch.zeros(32, 512, 512), age=65, sex="male")
 
 
 def test_load_volume_reads_saved_tensor_and_validates(tmp_path: Path):

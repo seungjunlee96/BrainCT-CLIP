@@ -5,7 +5,7 @@ abstract: >-
   A 3D vision-language foundation model for non-contrast brain CT, developed
   for collaborative generalist-specialist worklist deprioritization.
 type: software
-version: 1.0.0
+version: 1.0.1
 date-released: "2026-12-17"
 license: Apache-2.0
 repository-code: "https://github.com/seungjunlee96/BrainCT-CLIP"

@@ -13,6 +13,8 @@ import torch.nn as nn
 import torchvision.transforms.v2 as v2
 from huggingface_hub import hf_hub_download
 from open_clip import create_model_from_pretrained, get_tokenizer
+from open_clip.model import CustomTextCLIP
+from open_clip.tokenizer import HFTokenizer
 from safetensors.torch import load_file as load_safetensors
 from safetensors.torch import save_file as save_safetensors
 
@@ -24,6 +26,12 @@ SAFETENSORS_FILENAME = "model.safetensors"
 CONFIG_FILENAME = "config.json"
 
 BIOMEDCLIP = "hf-hub:microsoft/BiomedCLIP-PubMedBERT_256-vit_base_patch16_224"
+PUBMEDBERT = "microsoft/BiomedNLP-BiomedBERT-base-uncased-abstract"
+VISION_MODEL_NAME = "vit_base_patch16_224"
+EMBED_DIM = 512
+IMAGE_SIZE = 224
+CONTEXT_LENGTH = 256
+DEFAULT_N_SLICES = 32
 OPENAI_DATASET_MEAN = (0.48145466, 0.4578275, 0.40821073)
 OPENAI_DATASET_STD = (0.26862954, 0.26130258, 0.27577711)
 
@@ -58,6 +66,40 @@ def _extract_aggregator_config(raw: Mapping[str, Any] | None) -> dict[str, Any]:
     return config
 
 
+def _build_backbone(*, pretrained: bool) -> tuple[nn.Module, Any]:
+    """Build the BiomedCLIP ViT-B/16 + PubMedBERT-256 backbone and tokenizer.
+
+    When ``pretrained=False`` (used by :meth:`BrainCTCLIP.from_pretrained`), the
+    architecture is constructed directly from BiomedCLIP's config so that
+    ~1.2 GB of upstream BiomedCLIP/PubMedBERT weights are not downloaded only
+    to be immediately overwritten by BrainCT-CLIP's checkpoint.
+    """
+    if pretrained:
+        model, _ = create_model_from_pretrained(BIOMEDCLIP)
+        return model, get_tokenizer(BIOMEDCLIP)
+
+    model = CustomTextCLIP(
+        embed_dim=EMBED_DIM,
+        vision_cfg={
+            "timm_model_name": VISION_MODEL_NAME,
+            "timm_model_pretrained": False,
+            "timm_pool": "",
+            "timm_proj": "linear",
+            "image_size": IMAGE_SIZE,
+        },
+        text_cfg={
+            "hf_model_name": PUBMEDBERT,
+            "hf_tokenizer_name": PUBMEDBERT,
+            "hf_model_pretrained": False,
+            "hf_proj_type": "mlp",
+            "hf_pooler_type": "cls_last_hidden_state_pooler",
+            "context_length": CONTEXT_LENGTH,
+        },
+    )
+    tokenizer = HFTokenizer(PUBMEDBERT, context_length=CONTEXT_LENGTH)
+    return model, tokenizer
+
+
 class BrainCTCLIP(nn.Module):
     """``model(volume, text)`` -> ``(image_features, text_features, logit_scale)``.
 
@@ -71,14 +113,15 @@ class BrainCTCLIP(nn.Module):
 
     def __init__(
         self,
-        n_slices: int = 32,
+        n_slices: int = DEFAULT_N_SLICES,
         feature_aggregator_config: Mapping[str, Any] | None = None,
+        *,
+        pretrained_backbone: bool = True,
     ) -> None:
         super().__init__()
         self.n_slices = n_slices
         self.feature_aggregator_config = _extract_aggregator_config(feature_aggregator_config)
-        self.model, _ = create_model_from_pretrained(BIOMEDCLIP)
-        self.tokenizer = get_tokenizer(BIOMEDCLIP)
+        self.model, self.tokenizer = _build_backbone(pretrained=pretrained_backbone)
 
         # One HU channel -> three learned windows, then CLIP normalization.
         self.windowing_layer = nn.Sequential(
@@ -167,20 +210,33 @@ class BrainCTCLIP(nn.Module):
         return cls._load_safetensors(weights_path, config_path, map_location=map_location)
 
     @classmethod
+    def _from_config_and_state_dict(
+        cls,
+        config: Mapping[str, Any],
+        state_dict: Mapping[str, torch.Tensor],
+        *,
+        map_location: str | torch.device,
+    ) -> BrainCTCLIP:
+        model = cls(
+            n_slices=config.get("n_slices", DEFAULT_N_SLICES),
+            feature_aggregator_config=config.get("feature_aggregator_config"),
+            pretrained_backbone=False,
+        )
+        model.load_state_dict(state_dict)
+        return model.to(map_location).eval()
+
+    @classmethod
     def _load_ckpt(cls, path: Path, *, map_location: str | torch.device) -> BrainCTCLIP:
-        ckpt = torch.load(path, map_location=map_location, weights_only=True)
+        # Load onto CPU first to avoid transient double GPU allocation before model.to().
+        ckpt = torch.load(path, map_location="cpu", weights_only=True)
         if "state_dict" not in ckpt or "hyper_parameters" not in ckpt:
             raise ValueError(
                 f"{path} is not a BrainCT-CLIP checkpoint (expected 'state_dict' and "
                 "'hyper_parameters')"
             )
-        hparams = ckpt["hyper_parameters"]
-        model = cls(
-            n_slices=hparams.get("n_slices", 32),
-            feature_aggregator_config=hparams.get("feature_aggregator_config"),
+        return cls._from_config_and_state_dict(
+            ckpt["hyper_parameters"], ckpt["state_dict"], map_location=map_location
         )
-        model.load_state_dict(ckpt["state_dict"])
-        return model.to(map_location).eval()
 
     @classmethod
     def _load_safetensors(
@@ -197,13 +253,8 @@ class BrainCTCLIP(nn.Module):
             if not config_path.is_file():
                 raise FileNotFoundError(f"model config not found: {config_path}")
             config = json.loads(config_path.read_text(encoding="utf-8"))
-        model = cls(
-            n_slices=config.get("n_slices", 32),
-            feature_aggregator_config=config.get("feature_aggregator_config"),
-        )
-        device = str(map_location)
-        model.load_state_dict(load_safetensors(str(weights_path), device=device))
-        return model.to(map_location).eval()
+        state_dict = load_safetensors(str(weights_path), device="cpu")
+        return cls._from_config_and_state_dict(config, state_dict, map_location=map_location)
 
     def forward(
         self,

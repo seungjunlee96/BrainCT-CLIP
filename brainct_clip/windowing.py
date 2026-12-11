@@ -1,6 +1,6 @@
 """Learnable CT windowing.
 
-A CT window maps a Hounsfield range, named by its level (centre) and width, to
+A CT window maps a Hounsfield range, named by its level (center) and width, to
 displayed brightness. Here each output channel is one learned window, written
 as a 1x1 convolution followed by a bounded sigmoid, and initialized at three
 clinical windows: brain (30/50 HU), subdural (40/80 HU), and bone (120/200 HU).
@@ -51,7 +51,7 @@ def _logit(upbound: float) -> float:
 
 
 def window_to_conv(level: float, width: float, upbound: float = 1.0) -> tuple[float, float]:
-    """Convolution ``(weight, bias)`` that realise a CT window ``(level, width)`` in HU."""
+    """Convolution ``(weight, bias)`` that realize a CT window ``(level, width)`` in HU."""
     if width <= 0:
         raise ValueError(f"window width must be positive, got {width}")
     weight = 2.0 / width * _logit(upbound)
