@@ -1,0 +1,34 @@
+name: Docker
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - environments/Dockerfile
+      - environments/requirements-lock.txt
+      - pyproject.toml
+      - .dockerignore
+  pull_request:
+    paths:
+      - environments/Dockerfile
+      - environments/requirements-lock.txt
+      - pyproject.toml
+      - .dockerignore
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build image
+        run: docker build -f environments/Dockerfile -t brainct-clip:ci .
+
+      - name: Run data-free tests in container
+        run: |
+          docker run --rm brainct-clip:ci bash -c '
+            python -m pip install -q --target /tmp/test-tools "pytest>=9,<10" &&
+            PYTHONPATH=/tmp/test-tools python -m pytest -q -p no:cacheprovider \
+              -m "not gpu and not requires_weights and not requires_network"
+          '

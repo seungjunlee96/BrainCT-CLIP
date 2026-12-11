@@ -1,0 +1,58 @@
+BrainCT-CLIP
+Copyright 2026 Asan Medical Center, University of Ulsan College of Medicine
+
+This product includes software developed at Asan Medical Center (MI2RL — Medical
+Imaging and Intelligent Reality Lab).
+
+Third-party components
+----------------------
+
+microsoft/BiomedCLIP-PubMedBERT_256-vit_base_patch16_224
+    commit 9f341de24bfb00180f1b847274256e9b65a3a32e
+    Licence: MIT (notice below).
+    Supplies both encoders, the tokenizer and the channel-normalization
+    statistics. The released BrainCT-CLIP weights are a derivative of this
+    model, so its notice accompanies them.
+    Its model card states that the model is intended solely for research on
+    vision-language processing and for reproducing its experimental results,
+    and that any deployed use case is out of scope. That is a statement of
+    intent, not a licence term; the BrainCT-CLIP authors ask the same of the
+    derived weights (see README and docs/MODEL_CARD.md).
+
+The MIT notice of this component follows.
+
+--- microsoft/BiomedCLIP-PubMedBERT_256-vit_base_patch16_224 ---
+
+MIT License
+
+Copyright (c) Microsoft Corporation
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Figures from the article
+------------------------
+
+assets/fig1.png, assets/fig2.png and assets/fig4.png are Figures 1, 2 and 4 of
+the published article, reproduced unaltered.
+    Licence: CC BY-NC-ND 4.0, not this repository's Apache-2.0.
+    (c) The Author(s) 2026. doi:10.1038/s41746-026-03447-y
+
+open_clip, PyTorch, timm, transformers, huggingface_hub, safetensors and the
+other dependencies declared in pyproject.toml are used unmodified under their
+own licences; see each project's distribution.

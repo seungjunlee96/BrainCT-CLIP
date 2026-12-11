@@ -1,0 +1,25 @@
+# Strict allowlist: exclude everything first, then include only what the image needs.
+*
+!brainct_clip/
+!tests/
+!environments/requirements-lock.txt
+!environments/requirements.txt
+!environments/Dockerfile
+!.dockerignore
+!pyproject.toml
+!README.md
+!LICENSE
+!NOTICE
+!CITATION.cff
+!hubconf.py
+
+# Safety backstops inside allowed directories.
+**/__pycache__/
+**/*.py[cod]
+**/*.egg-info/
+**/*.ckpt
+**/*.safetensors
+**/*.pt
+**/*.dcm
+**/*.nii
+**/*.nii.gz

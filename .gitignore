@@ -1,0 +1,28 @@
+# Byte-compiled and build artifacts
+__pycache__/
+*.py[cod]
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Environments
+.venv/
+venv/
+
+# Local data, outputs, and downloaded weights (never commit)
+data/
+outputs/
+runs/
+experiments/
+*.ckpt
+*.safetensors
+*.pt
+*.log
+*.dcm
+*.nii
+*.nii.gz
+*.xlsx
+cohort.csv
+commercial_outputs.csv

@@ -1,0 +1,47 @@
+cff-version: 1.2.0
+message: If you use this software or the released weights, please cite the paper.
+title: "BrainCT-CLIP"
+abstract: >-
+  A 3D vision-language foundation model for non-contrast brain CT, developed
+  for collaborative generalist-specialist worklist deprioritization.
+type: software
+version: 1.0.0
+date-released: "2026-12-17"
+license: Apache-2.0
+repository-code: "https://github.com/seungjunlee96/BrainCT-CLIP"
+authors:
+  - family-names: Lee
+    given-names: Seungjun
+    affiliation: "MI2RL, Asan Medical Center, University of Ulsan College of Medicine"
+  - family-names: Paik
+    given-names: Wooyul
+  - family-names: Kim
+    given-names: Gihong
+  - family-names: Chung
+    given-names: Won Jung
+  - family-names: Hong
+    given-names: Gil-Sun
+  - family-names: Kim
+    given-names: Namkug
+    affiliation: "MI2RL, Asan Medical Center, University of Ulsan College of Medicine"
+preferred-citation:
+  type: article
+  title: >-
+    Collaborative generalist-specialist AI for safe worklist deprioritization of
+    non-contrast brain computed tomography
+  journal: npj Digital Medicine
+  year: 2026
+  doi: "10.1038/s41746-026-03447-y"
+  authors:
+    - family-names: Lee
+      given-names: Seungjun
+    - family-names: Paik
+      given-names: Wooyul
+    - family-names: Kim
+      given-names: Gihong
+    - family-names: Chung
+      given-names: Won Jung
+    - family-names: Hong
+      given-names: Gil-Sun
+    - family-names: Kim
+      given-names: Namkug

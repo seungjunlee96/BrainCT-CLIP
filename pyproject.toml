@@ -1,0 +1,95 @@
+[build-system]
+requires = ["setuptools>=77"]  # SPDX `license` and `license-files` need 77
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "brainct-clip"
+version = "1.0.0"
+description = "A 3D vision-language foundation model for non-contrast brain CT (npj Digital Medicine, 2026)."
+readme = "README.md"
+requires-python = ">=3.10,<3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+keywords = ["brain CT", "foundation model", "vision-language", "radiology", "triage"]
+authors = [
+    { name = "Seungjun Lee" },
+    { name = "Wooyul Paik" },
+    { name = "Gihong Kim" },
+    { name = "Won Jung Chung" },
+    { name = "Gil-Sun Hong" },
+    { name = "Namkug Kim" },
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3.10",
+    "Topic :: Scientific/Engineering :: Medical Science Apps.",
+]
+
+# Ranges for using the package. For a pinned installation, install
+# environments/requirements-lock.txt instead; see README, "Installation".
+dependencies = [
+    "torch>=2.6,<2.7",
+    "torchvision>=0.21,<0.22",
+    "open-clip-torch>=3.3,<5",
+    "transformers>=5.20,<6",
+    "huggingface-hub>=2.4,<3",
+    "safetensors>=0.8,<1",
+    "timm>=1.0,<2",
+    "pydicom>=3,<4",
+    "nibabel>=5.4,<6",
+    "pydra-dcm2niix>=1.2,<2",
+    "dcm2niix>=1.0.20261029,<1.1",
+    "p_tqdm>=1.4,<2",
+    "numpy>=2.2,<2.3",
+    "pandas>=2.3,<2.4",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=9,<10", "ruff>=0.17,<0.18", "pre-commit>=3,<5"]
+
+[project.urls]
+Paper = "https://doi.org/10.1038/s41746-026-03447-y"
+Repository = "https://github.com/seungjunlee96/BrainCT-CLIP"
+"Model Weights" = "https://huggingface.co/seungjunlee96/BrainCT-CLIP"
+
+[tool.setuptools.packages.find]
+include = ["brainct_clip*"]
+
+[tool.ruff]
+line-length = 95
+target-version = "py310"
+exclude = ["outputs", "runs", "experiments", "data"]
+
+[tool.ruff.lint]
+select = [
+    "F",      # undefined names, unused imports: real errors
+    "E", "W", # pycodestyle
+    "I",      # import order
+    "B",      # likely bugs (mutable defaults, loop-variable capture)
+    "SIM",    # needless complexity
+    "C4",     # comprehension clarity
+    "RUF",    # ruff's own correctness rules
+    "ARG",    # unused arguments
+    "PTH",    # os.path where pathlib belongs
+    "RET",    # redundant branches around returns
+    "TRY",    # exception anti-patterns
+]
+ignore = [
+    "E501",    # line length is enforced by the formatter
+    "TRY003",  # specific messages inside raises are clearer than boilerplate classes
+    "B008",    # argparse and dataclass idioms rely on calls in defaults
+    "RUF001",  # en dashes in paper typography are intentional
+    "C408",    # dict(...) reads cleanly for keyword-style construction
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["ARG", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "requires_weights: needs the released stage-2 weights on disk",
+    "requires_network: downloads the BiomedCLIP backbone or weights from the Hugging Face Hub",
+    "gpu: needs a CUDA device",
+]
